@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="theme-color" content="#1e293b">
 <title>CardioRun – Notas Musicais</title>
-<link rel="icon" type="image/svg+xml" href="icon.svg">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" type="image/svg+xml" href="icon.svg" id="ico">
+<link rel="apple-touch-icon" href="icon.svg" id="ico2">
 <script>
-fetch('icon.svg',{method:'HEAD'}).then(r=>{if(!r.ok)throw 0}).catch(()=>{
-  document.querySelectorAll('link[rel=icon],link[rel=apple-touch-icon]').forEach(l=>l.href='../icon.svg');
-});
+// usa icon.svg da pasta notas-musicais; se não existir, usa o da raiz
+fetch('icon.svg',{method:'HEAD'}).then(r=>{
+  if(!r.ok){document.getElementById('ico').href='../icon.svg';document.getElementById('ico2').href='../icon.svg'}
+}).catch(()=>{});
 </script>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -25,15 +26,13 @@ fetch('icon.svg',{method:'HEAD'}).then(r=>{if(!r.ok)throw 0}).catch(()=>{
   #game{position:relative;padding-right:64px}
   .card{background:#fff;border-radius:14px;width:100%;max-width:680px;padding:6px}
   .card svg{width:100%;height:auto;display:block}
-  .src{margin:8px 0 2px;color:#fbbf24;font-size:13px;text-align:center}
-  .q{margin:2px 0 10px;font-size:17px;text-align:center}
+  .q{margin:8px 0 10px;font-size:17px;text-align:center}
   #light{width:46px;height:46px;border-radius:50%;background:#475569;margin:4px 0;transition:.2s}
   #light.ok{background:#22c55e;box-shadow:0 0 25px 10px #22c55e}
   #light.bad{background:#ef4444;box-shadow:0 0 25px 10px #ef4444}
   #msg{min-height:24px;margin:6px 0;font-size:18px;font-weight:600;text-align:center}
   #opts{display:flex;gap:10px;width:100%;max-width:680px;flex-wrap:wrap;justify-content:center}
   .opt{flex:1 1 150px;padding:18px 6px;font-size:19px;font-weight:600;border:2px solid #475569;border-radius:12px;background:#1e293b;color:#f1f5f9}
-  .opt:disabled{opacity:.9}
   .opt.blink{animation:bl .6s 3}
   @keyframes bl{0%,100%{background:#1e293b;border-color:#475569}50%{background:#22c55e;border-color:#bbf7d0;color:#052e16}}
   #next{position:fixed;right:8px;top:50%;transform:translateY(-50%);width:54px;height:96px;border:0;border-radius:27px;background:#2563eb;color:#fff;font-size:34px}
@@ -54,14 +53,13 @@ fetch('icon.svg',{method:'HEAD'}).then(r=>{if(!r.ok)throw 0}).catch(()=>{
 </section>
 
 <section id="game" class="screen">
-  <div class="src" id="src"></div>
   <div class="q" id="qtxt"></div>
   <div class="card" id="staff"></div>
   <div id="light"></div>
   <div id="msg"></div>
   <div id="opts"></div>
   <div class="tools">
-    <button class="small" id="hear">🔊 Ouvir trecho</button>
+    <button class="small" id="hear">🔊 Ouvir sequência</button>
     <button class="small" id="change">↩ Trocar clave</button>
   </div>
   <button id="next" aria-label="Próxima sequência">➤</button>
@@ -69,36 +67,16 @@ fetch('icon.svg',{method:'HEAD'}).then(r=>{if(!r.ok)throw 0}).catch(()=>{
 
 <script>
 const NAMES=['Dó','Ré','Mi','Fá','Sol','Lá','Si'];
-const QUAL=['maior','menor','menor','maior','maior','menor','diminuto'];
 const SEMI=[0,2,4,5,7,9,11];
 const LEN=3; // 3 notas + 3 acordes, alternados
-// notas relativas ao Dó central (0 = Dó4); todas em domínio público
-const SONGS=[
- {n:'Ode à Alegria (Beethoven)',m:[2,2,3,4,4,3,2,1,0,0,1,2,2,1,1]},
- {n:'Frère Jacques (tradicional)',m:[0,1,2,0,0,1,2,0,2,3,4,2,3,4,4,5,4,3,2,0,4,5,4,3,2,0,0,-3,0]},
- {n:'Brilha, Brilha Estrelinha (tradicional)',m:[0,0,4,4,5,5,4,3,3,2,2,1,1,0,4,4,3,3,2,2,1]},
- {n:'Au Clair de la Lune (tradicional)',m:[0,0,0,1,2,1,0,2,1,1,0]},
- {n:'Jingle Bells (Pierpont, 1857)',m:[2,2,2,2,2,2,2,4,0,1,2]},
- {n:'Mary Had a Little Lamb (1830)',m:[2,1,0,1,2,2,2,1,1,1,2,4,4,2,1,0,1,2,2,2,2,1,1,2,1,0]},
- {n:'London Bridge (tradicional)',m:[4,5,4,3,2,3,4,1,2,3,2,3,4,4,5,4,3,2,3,4,1,4,2,0]},
- {n:'When the Saints Go Marching In (tradicional)',m:[0,2,3,4,0,2,3,4,0,2,3,4,2,0,2,1]},
- {n:'Row, Row, Row Your Boat (1852)',m:[0,0,0,1,2,2,1,2,3,4]},
- {n:'Amazing Grace (tradicional)',m:[-4,0,2,0,2,1,0,-2,-4,-4,0,2,0,2,4]},
- {n:'Greensleeves (tradicional)',m:[5,0,1,2,3,2,1,-1,1,2,0,5,0,1,2,3,2,1]}
-];
-// progressões de acordes (graus da escala de Dó maior; 0 = Dó, 4 = Sol...)
-const PROGS=[
- {n:'Cânone (Pachelbel)',m:[0,4,5,2,3,0,3,4]},
- {n:'Ode à Alegria (harmonização clássica)',m:[0,4,0,3,0,4,0]},
- {n:'Brilha, Brilha Estrelinha (harmonização clássica)',m:[0,0,3,0,3,0,4,0]},
- {n:'Círculo de quintas (Vivaldi/Bach)',m:[5,1,4,0,3,6,2,5]},
- {n:'Amazing Grace (harmonização clássica)',m:[0,3,0,4,0,3,0,4,0]},
- {n:'Progressão clássica I–vi–IV–V',m:[0,5,3,4,0,5,3,4]},
- {n:'Greensleeves (harmonização simples)',m:[5,2,5,4,5,2,4,5]}
-];
+// posições diatônicas: 28 = Dó4 (Dó central), 21 = Dó3
+const RANGE={
+  treble:{note:[28,40],chord:[28,36],base:28},
+  bass:{note:[16,28],chord:[16,24],base:21}
+};
 
 let clefs='both', q=null, cur=0, answered=false, ctx=null, wake=null, timer=null, token=0;
-const H={note:{st:[],keys:[],src:[]},chord:{st:[],keys:[],src:[]}};
+const bag={note:[],chord:[]}, lastCls={note:-1,chord:-1}, lastPitch={note:-1,chord:-1};
 const $=id=>document.getElementById(id);
 const rnd=n=>Math.floor(Math.random()*n);
 const mod7=n=>((n%7)+7)%7;
@@ -129,46 +107,41 @@ function initAudio(){ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioC
 function playEv(i){ initAudio(); tone(q.ev[i].ps,ctx.currentTime+0.02,1.3); }
 function playAll(){ initAudio(); let t=ctx.currentTime+0.05; q.ev.forEach(e=>{tone(e.ps,t,0.7);t+=0.65}); }
 
-/* ---------- Escolha de trechos sem repetição ---------- */
-function pickWindow(list,len,h){
-  const cands=[];
-  list.forEach((s,si)=>{
-    for(let i=0;i<=s.m.length-len;i++){
-      const w=s.m.slice(i,i+len), steps=w.map(mod7);
-      let sc=0;
-      steps.forEach(st=>{ if(h.st.slice(-9).includes(st)) sc+=1; });
-      sc+=(len-new Set(steps).size)*2;
-      if(h.keys.slice(-25).includes(si+'-'+i)) sc+=6;
-      if(h.src.slice(-2).includes(si)) sc+=3;
-      cands.push({si,i,w,sc});
-    }
-  });
-  const min=Math.min(...cands.map(c=>c.sc));
-  const pool=cands.filter(c=>c.sc<=min+1);
-  const c=pool[rnd(pool.length)];
-  c.w.forEach(n=>h.st.push(mod7(n)));
-  h.keys.push(c.si+'-'+c.i); h.src.push(c.si);
-  return {...c,name:list[c.si].n};
+/* ---------- Sorteio variado (baralho: todas as 7 saem antes de repetir) ---------- */
+function draw(kind,clef){
+  const b=bag[kind];
+  if(b.length===0){
+    let nb=shuffle([0,1,2,3,4,5,6]);
+    // a última carta (que sai primeiro) nunca repete a anterior
+    if(nb[nb.length-1]===lastCls[kind]){ const j=rnd(nb.length-1); [nb[j],nb[nb.length-1]]=[nb[nb.length-1],nb[j]]; }
+    bag[kind]=nb;
+  }
+  const cls=bag[kind].pop();
+  lastCls[kind]=cls;
+  const [lo,hi]=RANGE[clef][kind];
+  let opts=[]; for(let p=lo;p<=hi;p++) if(mod7(p)===cls) opts.push(p);
+  const alt=opts.filter(p=>p!==lastPitch[kind]);
+  if(alt.length) opts=alt;
+  const p=opts[rnd(opts.length)];
+  lastPitch[kind]=p;
+  return p;
 }
 
 function newSequence(){
   clearTimeout(timer); token++;
   const clef = clefs==='both' ? (Math.random()<0.5?'treble':'bass') : clefs;
-  const base = clef==='treble' ? 28 : 21;
-  const nw=pickWindow(SONGS,LEN,H.note), cw=pickWindow(PROGS,LEN,H.chord);
   const ev=[];
   for(let k=0;k<LEN;k++){
-    const n=nw.w[k], r=cw.w[k];
-    ev.push({type:'note',ps:[base+n],ans:mod7(n),status:'pending'});
-    ev.push({type:'chord',ps:[base+r,base+r+2,base+r+4],ans:mod7(r),status:'pending'});
+    const n=draw('note',clef), r=draw('chord',clef);
+    ev.push({type:'note',ps:[n],ans:mod7(n),status:'pending'});
+    ev.push({type:'chord',ps:[r,r+2,r+4],ans:mod7(r),status:'pending'});
   }
   ev.forEach(e=>{
     const others=shuffle([0,1,2,3,4,5,6].filter(s=>s!==e.ans)).slice(0,clef==='bass'?1:2);
     e.opts=shuffle([e.ans,...others]);
   });
-  q={clef,ev,src:'♪ Notas: '+nw.name+'  |  Acordes: '+cw.name,hits:0};
+  q={clef,ev,hits:0};
   cur=0; answered=false;
-  $('src').textContent=q.src;
   $('light').className='';$('msg').textContent='';
   render();
 }
@@ -183,7 +156,7 @@ function drawStaff(){
   const n=q.ev.length, W=84+n*52+12;
   const bottomP=q.clef==='treble'?30:18, topP=bottomP+8;
   const Y=p=>56-(p-bottomP)*7;
-  let s=`<svg viewBox="0 -50 ${W} 150" xmlns="http://www.w3.org/2000/svg">`;
+  let s=`<svg viewBox="0 -50 ${W} 175" xmlns="http://www.w3.org/2000/svg">`;
   for(let k=0;k<5;k++) s+=`<line x1="4" x2="${W-4}" y1="${k*14}" y2="${k*14}" stroke="#222" stroke-width="1.4"/>`;
   s+=`<line x1="4" x2="4" y1="0" y2="56" stroke="#222" stroke-width="2"/>`;
   if(q.clef==='treble'){
@@ -203,8 +176,8 @@ function drawStaff(){
     if(down) s+=`<line x1="${x-6.5}" x2="${x-6.5}" y1="${top}" y2="${bot+36}" stroke="${col}" stroke-width="${hi?2.4:1.8}"/>`;
     else s+=`<line x1="${x+6.5}" x2="${x+6.5}" y1="${top-36}" y2="${bot}" stroke="${col}" stroke-width="${hi?2.4:1.8}"/>`;
     ps.forEach(p=>{ s+=`<ellipse cx="${x}" cy="${Y(p)}" rx="8" ry="5.6" transform="rotate(-20 ${x} ${Y(p)})" fill="${col}"/>`; });
-    if(e.status==='cur') s+=`<polygon points="${x},86 ${x-6},96 ${x+6},96" fill="#1565c0"/>`;
-    s+=`<text x="${x}" y="116" text-anchor="middle" font-size="11" fill="#94a3b8" font-family="Arial">${e.type==='note'?'nota':'acorde'}</text>`;
+    if(e.status==='cur') s+=`<polygon points="${x},100 ${x-6},110 ${x+6},110" fill="#1565c0"/>`;
+    s+=`<text x="${x}" y="128" text-anchor="middle" font-size="12" fill="#64748b" font-family="Arial">${e.type==='note'?'nota':'acorde'}</text>`;
   });
   s+='</svg>';
   $('staff').innerHTML=s;
