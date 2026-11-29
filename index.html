@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="theme-color" content="#1e293b">
 <title>CardioRun – Notas Musicais</title>
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<script>
+fetch('icon.svg',{method:'HEAD'}).then(r=>{if(!r.ok)throw 0}).catch(()=>{
+  document.querySelectorAll('link[rel=icon],link[rel=apple-touch-icon]').forEach(l=>l.href='../icon.svg');
+});
+</script>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;font-family:system-ui,Arial,sans-serif;background:#0f172a;color:#f1f5f9}
