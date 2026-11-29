@@ -1,589 +1,253 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101a2a">
-  <meta name="description" content="Aplicativo para praticar leitura de notas musicais na clave de sol e de fá.">
-  <link rel="manifest" href="./manifest.json">
-  <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <title>Notas Musicais</title>
-
-  <style>
-    :root {
-      color-scheme: dark;
-      font-family: system-ui, sans-serif;
-      background: #101a2a;
-      color: #f5f7fb;
-      font-synthesis: none;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      padding: 20px;
-      display: grid;
-      place-items: center;
-    }
-
-    .app {
-      width: min(100%, 680px);
-      padding: 28px;
-      border: 1px solid #324258;
-      border-radius: 24px;
-      background: #18263a;
-      box-shadow: 0 20px 60px #0005;
-      text-align: center;
-    }
-
-    h1 {
-      margin: 0 0 8px;
-    }
-
-    .credito {
-      margin: 0 0 18px;
-      color: #f6c85f;
-      font-size: 0.9rem;
-      font-weight: 700;
-    }
-
-    .subtitulo {
-      margin: 0 0 24px;
-      color: #bac8da;
-    }
-
-    .botoes,
-    .opcoes {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 12px;
-    }
-
-    button {
-      min-height: 48px;
-      padding: 12px 18px;
-      border: 1px solid #526681;
-      border-radius: 12px;
-      background: #24364d;
-      color: inherit;
-      font: inherit;
-      font-weight: 700;
-      cursor: pointer;
-      touch-action: manipulation;
-    }
-
-    button:hover {
-      background: #304762;
-    }
-
-    button:focus-visible {
-      outline: 3px solid #f6c85f;
-      outline-offset: 3px;
-    }
-
-    button:disabled {
-      cursor: default;
-      opacity: 0.65;
-    }
-
-    .primario {
-      background: #176b61;
-      border-color: #39a693;
-    }
-
-    .primario:hover {
-      background: #218477;
-    }
-
-    .oculto {
-      display: none !important;
-    }
-
-    .selecao button {
-      min-width: 130px;
-    }
-
-    .painel {
-      margin-top: 20px;
-      padding: 18px;
-      border: 1px solid #324258;
-      border-radius: 18px;
-      background: #111d2d;
-    }
-
-    .pentagrama {
-      display: block;
-      width: 100%;
-      height: auto;
-      max-height: 260px;
-      margin: 0 auto;
-    }
-
-    .opcoes {
-      margin-top: 18px;
-    }
-
-    .opcoes button {
-      min-width: 105px;
-      font-size: 1.15rem;
-    }
-
-    .status {
-      min-height: 34px;
-      margin: 16px 0 0;
-      font-weight: 700;
-    }
-
-    .status.correto {
-      color: #6ee7a8;
-    }
-
-    .status.incorreto {
-      color: #ff8080;
-    }
-
-    .controles {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-top: 18px;
-    }
-
-    .controles button {
-      flex: 1;
-    }
-
-    .seta {
-      font-size: 1.5rem;
-    }
-
-    .rodape {
-      margin: 18px 0 0;
-      color: #bac8da;
-      font-size: 0.9rem;
-    }
-
-    @keyframes piscar {
-      50% {
-        opacity: 0.15;
-      }
-    }
-
-    .piscar {
-      animation: piscar 0.35s ease-in-out 6;
-    }
-
-    @media (max-width: 480px) {
-      body {
-        padding: 12px;
-      }
-
-      .app {
-        padding: 22px 16px;
-      }
-
-      .controles {
-        flex-direction: column;
-      }
-
-      .controles button {
-        width: 100%;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#1e293b">
+<title>CardioRun – Notas Musicais</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;font-family:system-ui,Arial,sans-serif;background:#0f172a;color:#f1f5f9}
+  header{background:#1e293b;text-align:center;padding:8px;font-size:14px;color:#cbd5e1;border-bottom:1px solid #334155}
+  .screen{display:none;min-height:calc(100% - 38px);padding:16px;flex-direction:column;align-items:center}
+  .screen.on{display:flex}
+  h1{font-size:22px;margin:18px 0 6px;text-align:center}
+  p.sub{color:#94a3b8;margin:0 0 20px;text-align:center}
+  .big{width:100%;max-width:360px;padding:18px;margin:8px 0;font-size:20px;border:0;border-radius:14px;background:#2563eb;color:#fff;font-weight:600}
+  .big:active{background:#1d4ed8}
+  #game{position:relative;padding-right:64px}
+  .card{background:#fff;border-radius:14px;width:100%;max-width:680px;padding:6px}
+  .card svg{width:100%;height:auto;display:block}
+  .src{margin:8px 0 2px;color:#fbbf24;font-size:13px;text-align:center}
+  .q{margin:2px 0 10px;font-size:17px;text-align:center}
+  #light{width:46px;height:46px;border-radius:50%;background:#475569;margin:4px 0;transition:.2s}
+  #light.ok{background:#22c55e;box-shadow:0 0 25px 10px #22c55e}
+  #light.bad{background:#ef4444;box-shadow:0 0 25px 10px #ef4444}
+  #msg{min-height:24px;margin:6px 0;font-size:18px;font-weight:600;text-align:center}
+  #opts{display:flex;gap:10px;width:100%;max-width:680px;flex-wrap:wrap;justify-content:center}
+  .opt{flex:1 1 150px;padding:18px 6px;font-size:19px;font-weight:600;border:2px solid #475569;border-radius:12px;background:#1e293b;color:#f1f5f9}
+  .opt:disabled{opacity:.9}
+  .opt.blink{animation:bl .6s 3}
+  @keyframes bl{0%,100%{background:#1e293b;border-color:#475569}50%{background:#22c55e;border-color:#bbf7d0;color:#052e16}}
+  #next{position:fixed;right:8px;top:50%;transform:translateY(-50%);width:54px;height:96px;border:0;border-radius:27px;background:#2563eb;color:#fff;font-size:34px}
+  #next:active{background:#1d4ed8}
+  .tools{display:flex;gap:10px;margin-top:16px}
+  .small{padding:10px 16px;border:1px solid #475569;border-radius:10px;background:transparent;color:#cbd5e1;font-size:15px}
+</style>
 </head>
-
 <body>
-  <main class="app">
-    <p class="credito">Criado com Perplexity Sonar</p>
-    <h1>Notas Musicais</h1>
-    <p class="subtitulo">Pratique a leitura das notas no pentagrama.</p>
-
-    <section id="telaEscolha" class="selecao" aria-labelledby="tituloEscolha">
-      <h2 id="tituloEscolha">Quais claves deseja estudar?</h2>
-
-      <div class="botoes">
-        <button type="button" data-claves="sol">Clave de sol</button>
-        <button type="button" data-claves="fa">Clave de fá</button>
-        <button type="button" data-claves="ambas">Ambas</button>
-      </div>
-
-      <p class="rodape">
-        A tela ativa pode depender do navegador e das configurações do aparelho.
-      </p>
-    </section>
-
-    <section id="telaEstudo" class="oculto" aria-label="Exercício de leitura musical">
-      <div class="painel">
-        <svg id="pentagrama"
-             class="pentagrama"
-             viewBox="0 0 360 220"
-             role="img"
-             aria-label="Pentagrama com uma nota musical">
-
-          <g stroke="#d9e2ef" stroke-width="2">
-            <line x1="45" y1="55" x2="325" y2="55"></line>
-            <line x1="45" y1="80" x2="325" y2="80"></line>
-            <line x1="45" y1="105" x2="325" y2="105"></line>
-            <line x1="45" y1="130" x2="325" y2="130"></line>
-            <line x1="45" y1="155" x2="325" y2="155"></line>
-          </g>
-
-          <text id="simboloClave"
-                x="57"
-                y="142"
-                fill="#f6c85f"
-                font-size="94"
-                font-family="serif"></text>
-
-          <g id="linhasAuxiliares" stroke="#d9e2ef" stroke-width="2"></g>
-
-          <ellipse id="cabecaNota"
-                   cx="220"
-                   cy="105"
-                   rx="11"
-                   ry="8"
-                   fill="#ffffff"
-                   stroke="#ffffff"
-                   stroke-width="2"
-                   transform="rotate(-20 220 105)"></ellipse>
-
-          <line id="hasteNota"
-                x1="230"
-                y1="105"
-                x2="230"
-                y2="55"
-                stroke="#ffffff"
-                stroke-width="2.5"></line>
-        </svg>
-
-        <p id="status" class="status" aria-live="polite">
-          Escolha o nome da nota.
-        </p>
-
-        <div id="opcoes" class="opcoes"></div>
-      </div>
-
-      <div class="controles">
-        <button id="somBtn" type="button" aria-pressed="true">Som: ligado</button>
-        <button id="voltarBtn" type="button">Trocar clave</button>
-        <button id="proximaBtn"
-                type="button"
-                class="primario"
-                aria-label="Próxima nota">
-          Próxima nota <span class="seta" aria-hidden="true">➜</span>
-        </button>
-      </div>
-
-      <p id="avisoTela" class="rodape" aria-live="polite"></p>
-    </section>
-  </main>
-
-  <script>
-    (() => {
-      const notas = [
-        { nome: "Dó", som: 261.63 },
-        { nome: "Ré", som: 293.66 },
-        { nome: "Mi", som: 329.63 },
-        { nome: "Fá", som: 349.23 },
-        { nome: "Sol", som: 392.00 },
-        { nome: "Lá", som: 440.00 },
-        { nome: "Si", som: 493.88 }
-      ];
-
-      const telaEscolha = document.querySelector("#telaEscolha");
-      const telaEstudo = document.querySelector("#telaEstudo");
-      const opcoesEl = document.querySelector("#opcoes");
-      const statusEl = document.querySelector("#status");
-      const simboloClave = document.querySelector("#simboloClave");
-      const cabecaNota = document.querySelector("#cabecaNota");
-      const hasteNota = document.querySelector("#hasteNota");
-      const linhasAuxiliares = document.querySelector("#linhasAuxiliares");
-      const avisoTela = document.querySelector("#avisoTela");
-      const somBtn = document.querySelector("#somBtn");
-
-      let clavesPermitidas = [];
-      let exercicioAtual = null;
-      let respondido = false;
-      let somLigado = true;
-      let wakeLock = null;
-      let audioContext = null;
-
-      const historicoExercicios = [];
-      const intervaloSemRepeticao = 6;
-
-      document.querySelectorAll("[data-claves]").forEach((botao) => {
-        botao.addEventListener("click", async () => {
-          const escolha = botao.dataset.claves;
-
-          clavesPermitidas =
-            escolha === "ambas" ? ["sol", "fa"] : [escolha];
-
-          telaEscolha.classList.add("oculto");
-          telaEstudo.classList.remove("oculto");
-
-          await manterTelaAtiva();
-          novoExercicio();
-        });
-      });
-
-      document.querySelector("#proximaBtn").addEventListener("click", novoExercicio);
-
-      document.querySelector("#voltarBtn").addEventListener("click", async () => {
-        await liberarTelaAtiva();
-        telaEstudo.classList.add("oculto");
-        telaEscolha.classList.remove("oculto");
-      });
-
-      somBtn.addEventListener("click", () => {
-        somLigado = !somLigado;
-        somBtn.textContent = `Som: ${somLigado ? "ligado" : "desligado"}`;
-        somBtn.setAttribute("aria-pressed", String(somLigado));
-      });
-
-      function embaralhar(lista) {
-        const copia = [...lista];
-
-        for (let i = copia.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [copia[i], copia[j]] = [copia[j], copia[i]];
-        }
-
-        return copia;
-      }
-
-      function novoExercicio() {
-        respondido = false;
-        statusEl.textContent = "Escolha o nome da nota.";
-        statusEl.className = "status";
-
-        const combinacoes = clavesPermitidas.flatMap((clave) =>
-          notas.map((nota) => ({ clave, nota }))
-        );
-
-        const recentes = new Set(historicoExercicios);
-
-        let disponiveis = combinacoes.filter(({ clave, nota }) =>
-          !recentes.has(`${clave}-${nota.nome}`)
-        );
-
-        if (disponiveis.length === 0) {
-          historicoExercicios.length = 0;
-          disponiveis = combinacoes;
-        }
-
-        const sorteado =
-          disponiveis[Math.floor(Math.random() * disponiveis.length)];
-
-        exercicioAtual = sorteado;
-
-        historicoExercicios.push(
-          `${sorteado.clave}-${sorteado.nota.nome}`
-        );
-
-        while (historicoExercicios.length > intervaloSemRepeticao) {
-          historicoExercicios.shift();
-        }
-
-        desenharNota(sorteado.clave, sorteado.nota.nome);
-
-        const distratores = embaralhar(
-          notas.filter((item) => item.nome !== sorteado.nota.nome)
-        ).slice(0, 2);
-
-        const respostas = embaralhar([sorteado.nota, ...distratores]);
-
-        opcoesEl.replaceChildren();
-
-        respostas.forEach((resposta) => {
-          const botao = document.createElement("button");
-          botao.type = "button";
-          botao.textContent = resposta.nome;
-          botao.addEventListener("click", () => responder(resposta, botao));
-          opcoesEl.append(botao);
-        });
-      }
-
-      function desenharNota(clave, nome) {
-        simboloClave.textContent = clave === "sol" ? "𝄞" : "𝄢";
-
-        const posicoesSol = {
-          "Mi": 155,
-          "Fá": 142.5,
-          "Sol": 130,
-          "Lá": 117.5,
-          "Si": 105,
-          "Dó": 92.5,
-          "Ré": 80
-        };
-
-        const posicoesFa = {
-          "Sol": 155,
-          "Lá": 142.5,
-          "Si": 130,
-          "Dó": 117.5,
-          "Ré": 105,
-          "Mi": 92.5,
-          "Fá": 80
-        };
-
-        const y = (clave === "sol" ? posicoesSol : posicoesFa)[nome];
-
-        cabecaNota.setAttribute("cy", y);
-
-        hasteNota.setAttribute("y1", y);
-        hasteNota.setAttribute("y2", y < 105 ? y + 50 : y - 50);
-        hasteNota.setAttribute("x1", y < 105 ? 210 : 230);
-        hasteNota.setAttribute("x2", y < 105 ? 210 : 230);
-
-        linhasAuxiliares.replaceChildren();
-
-        if (y < 55 || y > 155) {
-          const linha = document.createElementNS(
-            "http://www.w3.org/2000/svg",
-            "line"
-          );
-
-          linha.setAttribute("x1", "205");
-          linha.setAttribute("x2", "235");
-          linha.setAttribute("y1", String(y));
-          linha.setAttribute("y2", String(y));
-          linha.setAttribute("stroke", "#d9e2ef");
-          linha.setAttribute("stroke-width", "2");
-
-          linhasAuxiliares.append(linha);
-        }
-      }
-
-      function responder(escolha, botao) {
-        if (respondido) return;
-
-        respondido = true;
-
-        document.querySelectorAll("#opcoes button").forEach((item) => {
-          item.disabled = true;
-        });
-
-        const acertou = escolha.nome === exercicioAtual.nota.nome;
-
-        statusEl.className = `status ${acertou ? "correto" : "incorreto"}`;
-
-        if (acertou) {
-          statusEl.textContent = "Correto! Muito bem!";
-          botao.setAttribute(
-            "aria-label",
-            `${escolha.nome}: resposta correta`
-          );
-          tocarNota(exercicioAtual.nota.som, true);
-        } else {
-          statusEl.textContent =
-            `Não foi dessa vez. A nota correta é ${exercicioAtual.nota.nome}.`;
-
-          const correta = [
-            ...document.querySelectorAll("#opcoes button")
-          ].find((item) => item.textContent === exercicioAtual.nota.nome);
-
-          if (correta) {
-            correta.classList.add("piscar");
-          }
-
-          tocarNota(exercicioAtual.nota.som, false);
-        }
-      }
-
-      function tocarNota(frequencia, correta) {
-        if (!somLigado) return;
-
-        try {
-          const AudioContextClass =
-            window.AudioContext || window.webkitAudioContext;
-
-          if (!AudioContextClass) return;
-
-          audioContext ??= new AudioContextClass();
-
-          if (audioContext.state === "suspended") {
-            audioContext.resume();
-          }
-
-          const oscilador = audioContext.createOscillator();
-          const ganho = audioContext.createGain();
-
-          oscilador.type = "sine";
-          oscilador.frequency.value = frequencia;
-
-          ganho.gain.setValueAtTime(0.0001, audioContext.currentTime);
-          ganho.gain.exponentialRampToValueAtTime(
-            0.18,
-            audioContext.currentTime + 0.025
-          );
-          ganho.gain.exponentialRampToValueAtTime(
-            0.0001,
-            audioContext.currentTime + 0.55
-          );
-
-          oscilador.connect(ganho);
-          ganho.connect(audioContext.destination);
-          oscilador.start();
-          oscilador.stop(audioContext.currentTime + 0.56);
-
-          if (!correta) {
-            setTimeout(() => tocarNota(frequencia, true), 220);
-          }
-        } catch (_) {
-          // O exercício continua funcionando se o dispositivo bloquear o áudio.
-        }
-      }
-
-      async function manterTelaAtiva() {
-        if (!("wakeLock" in navigator)) {
-          avisoTela.textContent =
-            "Este navegador não oferece o recurso para manter a tela ativa.";
-          return;
-        }
-
-        try {
-          wakeLock = await navigator.wakeLock.request("screen");
-          avisoTela.textContent =
-            "Tela ativa enquanto o exercício estiver aberto, se permitido pelo aparelho.";
-
-          wakeLock.addEventListener("release", () => {
-            wakeLock = null;
-          });
-        } catch (_) {
-          avisoTela.textContent =
-            "Não foi possível manter a tela ativa. Verifique as permissões e a economia de bateria.";
-        }
-      }
-
-      async function liberarTelaAtiva() {
-        if (wakeLock) {
-          await wakeLock.release();
-          wakeLock = null;
-        }
-      }
-
-      document.addEventListener("visibilitychange", () => {
-        if (
-          document.visibilityState === "visible" &&
-          !telaEstudo.classList.contains("oculto")
-        ) {
-          manterTelaAtiva();
-        }
-      });
-
-      if ("serviceWorker" in navigator) {
-        window.addEventListener("load", () => {
-          navigator.serviceWorker.register("./sw.js").catch(() => {});
-        });
-      }
-    })();
-  </script>
+<header>Feito com Claude – versão 2</header>
+
+<section id="start" class="screen on">
+  <h1>🎼 Estudo de Notas Musicais</h1>
+  <p class="sub">Qual clave você quer estudar?</p>
+  <button class="big" data-clef="treble">Clave de Sol</button>
+  <button class="big" data-clef="bass">Clave de Fá</button>
+  <button class="big" data-clef="both">Ambas</button>
+</section>
+
+<section id="game" class="screen">
+  <div class="src" id="src"></div>
+  <div class="q" id="qtxt"></div>
+  <div class="card" id="staff"></div>
+  <div id="light"></div>
+  <div id="msg"></div>
+  <div id="opts"></div>
+  <div class="tools">
+    <button class="small" id="hear">🔊 Ouvir trecho</button>
+    <button class="small" id="change">↩ Trocar clave</button>
+  </div>
+  <button id="next" aria-label="Próxima sequência">➤</button>
+</section>
+
+<script>
+const NAMES=['Dó','Ré','Mi','Fá','Sol','Lá','Si'];
+const QUAL=['maior','menor','menor','maior','maior','menor','diminuto'];
+const SEMI=[0,2,4,5,7,9,11];
+const LEN=3; // 3 notas + 3 acordes, alternados
+// notas relativas ao Dó central (0 = Dó4); todas em domínio público
+const SONGS=[
+ {n:'Ode à Alegria (Beethoven)',m:[2,2,3,4,4,3,2,1,0,0,1,2,2,1,1]},
+ {n:'Frère Jacques (tradicional)',m:[0,1,2,0,0,1,2,0,2,3,4,2,3,4,4,5,4,3,2,0,4,5,4,3,2,0,0,-3,0]},
+ {n:'Brilha, Brilha Estrelinha (tradicional)',m:[0,0,4,4,5,5,4,3,3,2,2,1,1,0,4,4,3,3,2,2,1]},
+ {n:'Au Clair de la Lune (tradicional)',m:[0,0,0,1,2,1,0,2,1,1,0]},
+ {n:'Jingle Bells (Pierpont, 1857)',m:[2,2,2,2,2,2,2,4,0,1,2]},
+ {n:'Mary Had a Little Lamb (1830)',m:[2,1,0,1,2,2,2,1,1,1,2,4,4,2,1,0,1,2,2,2,2,1,1,2,1,0]},
+ {n:'London Bridge (tradicional)',m:[4,5,4,3,2,3,4,1,2,3,2,3,4,4,5,4,3,2,3,4,1,4,2,0]},
+ {n:'When the Saints Go Marching In (tradicional)',m:[0,2,3,4,0,2,3,4,0,2,3,4,2,0,2,1]},
+ {n:'Row, Row, Row Your Boat (1852)',m:[0,0,0,1,2,2,1,2,3,4]},
+ {n:'Amazing Grace (tradicional)',m:[-4,0,2,0,2,1,0,-2,-4,-4,0,2,0,2,4]},
+ {n:'Greensleeves (tradicional)',m:[5,0,1,2,3,2,1,-1,1,2,0,5,0,1,2,3,2,1]}
+];
+// progressões de acordes (graus da escala de Dó maior; 0 = Dó, 4 = Sol...)
+const PROGS=[
+ {n:'Cânone (Pachelbel)',m:[0,4,5,2,3,0,3,4]},
+ {n:'Ode à Alegria (harmonização clássica)',m:[0,4,0,3,0,4,0]},
+ {n:'Brilha, Brilha Estrelinha (harmonização clássica)',m:[0,0,3,0,3,0,4,0]},
+ {n:'Círculo de quintas (Vivaldi/Bach)',m:[5,1,4,0,3,6,2,5]},
+ {n:'Amazing Grace (harmonização clássica)',m:[0,3,0,4,0,3,0,4,0]},
+ {n:'Progressão clássica I–vi–IV–V',m:[0,5,3,4,0,5,3,4]},
+ {n:'Greensleeves (harmonização simples)',m:[5,2,5,4,5,2,4,5]}
+];
+
+let clefs='both', q=null, cur=0, answered=false, ctx=null, wake=null, timer=null, token=0;
+const H={note:{st:[],keys:[],src:[]},chord:{st:[],keys:[],src:[]}};
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const mod7=n=>((n%7)+7)%7;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- Tela ligada ---------- */
+async function lockScreen(){
+  try{ if('wakeLock' in navigator && !wake){ wake=await navigator.wakeLock.request('screen'); wake.addEventListener('release',()=>{wake=null}); } }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') lockScreen(); });
+document.addEventListener('click',lockScreen);
+lockScreen();
+
+/* ---------- Áudio ---------- */
+function freq(p){const o=Math.floor(p/7),s=mod7(p);const midi=12*(o+1)+SEMI[s];return 440*Math.pow(2,(midi-69)/12)}
+function tone(ps,t0,dur){
+  ps.forEach(p=>{
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type='triangle';o.frequency.value=freq(p);
+    const v=0.28/ps.length+0.05;
+    g.gain.setValueAtTime(0,t0);
+    g.gain.linearRampToValueAtTime(v,t0+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0008,t0+dur);
+    o.connect(g).connect(ctx.destination);o.start(t0);o.stop(t0+dur+0.05);
+  });
+}
+function initAudio(){ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==='suspended') ctx.resume(); }
+function playEv(i){ initAudio(); tone(q.ev[i].ps,ctx.currentTime+0.02,1.3); }
+function playAll(){ initAudio(); let t=ctx.currentTime+0.05; q.ev.forEach(e=>{tone(e.ps,t,0.7);t+=0.65}); }
+
+/* ---------- Escolha de trechos sem repetição ---------- */
+function pickWindow(list,len,h){
+  const cands=[];
+  list.forEach((s,si)=>{
+    for(let i=0;i<=s.m.length-len;i++){
+      const w=s.m.slice(i,i+len), steps=w.map(mod7);
+      let sc=0;
+      steps.forEach(st=>{ if(h.st.slice(-9).includes(st)) sc+=1; });
+      sc+=(len-new Set(steps).size)*2;
+      if(h.keys.slice(-25).includes(si+'-'+i)) sc+=6;
+      if(h.src.slice(-2).includes(si)) sc+=3;
+      cands.push({si,i,w,sc});
+    }
+  });
+  const min=Math.min(...cands.map(c=>c.sc));
+  const pool=cands.filter(c=>c.sc<=min+1);
+  const c=pool[rnd(pool.length)];
+  c.w.forEach(n=>h.st.push(mod7(n)));
+  h.keys.push(c.si+'-'+c.i); h.src.push(c.si);
+  return {...c,name:list[c.si].n};
+}
+
+function newSequence(){
+  clearTimeout(timer); token++;
+  const clef = clefs==='both' ? (Math.random()<0.5?'treble':'bass') : clefs;
+  const base = clef==='treble' ? 28 : 21;
+  const nw=pickWindow(SONGS,LEN,H.note), cw=pickWindow(PROGS,LEN,H.chord);
+  const ev=[];
+  for(let k=0;k<LEN;k++){
+    const n=nw.w[k], r=cw.w[k];
+    ev.push({type:'note',ps:[base+n],ans:mod7(n),status:'pending'});
+    ev.push({type:'chord',ps:[base+r,base+r+2,base+r+4],ans:mod7(r),status:'pending'});
+  }
+  ev.forEach(e=>{
+    const others=shuffle([0,1,2,3,4,5,6].filter(s=>s!==e.ans)).slice(0,clef==='bass'?1:2);
+    e.opts=shuffle([e.ans,...others]);
+  });
+  q={clef,ev,src:'♪ Notas: '+nw.name+'  |  Acordes: '+cw.name,hits:0};
+  cur=0; answered=false;
+  $('src').textContent=q.src;
+  $('light').className='';$('msg').textContent='';
+  render();
+}
+
+/* ---------- Desenho ---------- */
+const COL={pending:'#222',cur:'#1565c0',ok:'#16a34a',bad:'#dc2626'};
+function render(){
+  q.ev.forEach((e,i)=>{ if(e.status==='pending'||e.status==='cur') e.status = (i===cur && cur<q.ev.length)?'cur':'pending'; });
+  drawStaff(); drawOpts();
+}
+function drawStaff(){
+  const n=q.ev.length, W=84+n*52+12;
+  const bottomP=q.clef==='treble'?30:18, topP=bottomP+8;
+  const Y=p=>56-(p-bottomP)*7;
+  let s=`<svg viewBox="0 -50 ${W} 150" xmlns="http://www.w3.org/2000/svg">`;
+  for(let k=0;k<5;k++) s+=`<line x1="4" x2="${W-4}" y1="${k*14}" y2="${k*14}" stroke="#222" stroke-width="1.4"/>`;
+  s+=`<line x1="4" x2="4" y1="0" y2="56" stroke="#222" stroke-width="2"/>`;
+  if(q.clef==='treble'){
+    s+=`<g transform="translate(30,0)"><path d="M -4,62 C -4,70 8,72 9,62 L 12,-2 C 12,-12 22,-6 20,8 C 18,20 -2,30 -4,40 C -5,50 12,52 15,42 C 18,32 4,26 1,34 C -1,40 8,44 9,38" fill="none" stroke="#111" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  }else{
+    s+=`<g transform="translate(26,0)"><path d="M -2,14 C 10,6 24,14 22,28 C 20,40 8,48 -4,56" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/><circle cx="-2" cy="14" r="5" fill="#111"/><circle cx="30" cy="7" r="3" fill="#111"/><circle cx="30" cy="21" r="3" fill="#111"/></g>`;
+  }
+  q.ev.forEach((e,i)=>{
+    const ps=e.ps, x=84+i*52+20, col=COL[e.status], hi=e.status!=='pending';
+    ps.forEach(p=>{
+      for(let l=bottomP-2;l>=p&&p<=bottomP-2;l-=2) s+=`<line x1="${x-13}" x2="${x+13}" y1="${Y(l)}" y2="${Y(l)}" stroke="#222" stroke-width="1.4"/>`;
+      for(let l=topP+2;l<=p;l+=2) s+=`<line x1="${x-13}" x2="${x+13}" y1="${Y(l)}" y2="${Y(l)}" stroke="#222" stroke-width="1.4"/>`;
+    });
+    const ys=ps.map(Y), top=Math.min(...ys), bot=Math.max(...ys);
+    const mid=(ps[0]+ps[ps.length-1])/2;
+    const down=mid>=bottomP+4;
+    if(down) s+=`<line x1="${x-6.5}" x2="${x-6.5}" y1="${top}" y2="${bot+36}" stroke="${col}" stroke-width="${hi?2.4:1.8}"/>`;
+    else s+=`<line x1="${x+6.5}" x2="${x+6.5}" y1="${top-36}" y2="${bot}" stroke="${col}" stroke-width="${hi?2.4:1.8}"/>`;
+    ps.forEach(p=>{ s+=`<ellipse cx="${x}" cy="${Y(p)}" rx="8" ry="5.6" transform="rotate(-20 ${x} ${Y(p)})" fill="${col}"/>`; });
+    if(e.status==='cur') s+=`<polygon points="${x},86 ${x-6},96 ${x+6},96" fill="#1565c0"/>`;
+    s+=`<text x="${x}" y="116" text-anchor="middle" font-size="11" fill="#94a3b8" font-family="Arial">${e.type==='note'?'nota':'acorde'}</text>`;
+  });
+  s+='</svg>';
+  $('staff').innerHTML=s;
+}
+function label(e,st){ return e.type==='note'?NAMES[st]:[st,st+2,st+4].map(n=>NAMES[mod7(n)]).join(' – '); }
+function drawOpts(){
+  const box=$('opts'); box.innerHTML='';
+  if(cur>=q.ev.length){
+    $('qtxt').textContent='Sequência concluída!';
+    $('msg').style.color='#fbbf24';
+    $('msg').textContent=`Acertos: ${q.hits} de ${q.ev.length} — toque em ➤ para uma nova sequência`;
+    return;
+  }
+  const e=q.ev[cur];
+  $('qtxt').textContent=`Qual é ${e.type==='note'?'a nota':'o acorde'} em destaque (azul)?  ${cur+1} de ${q.ev.length}`;
+  e.opts.forEach(st=>{
+    const b=document.createElement('button');
+    b.className='opt'; b.dataset.s=st; b.textContent=label(e,st);
+    b.onclick=()=>answer(st);
+    box.appendChild(b);
+  });
+}
+
+function answer(st){
+  if(answered||cur>=q.ev.length) return; answered=true;
+  const e=q.ev[cur], ok=st===e.ans, my=token;
+  e.status=ok?'ok':'bad'; if(ok) q.hits++;
+  $('light').className=ok?'ok':'bad';
+  $('msg').textContent=ok?'Correto! ✔':'Era: '+label(e,e.ans);
+  $('msg').style.color=ok?'#4ade80':'#f87171';
+  if(!ok) document.querySelectorAll('.opt').forEach(b=>{ if(+b.dataset.s===e.ans) b.classList.add('blink'); });
+  drawStaff();
+  playEv(cur);
+  timer=setTimeout(()=>{
+    if(my!==token) return;
+    cur++; answered=false;
+    $('light').className=''; $('msg').textContent='';
+    render();
+  }, ok?1700:2300);
+}
+
+/* ---------- Eventos ---------- */
+document.querySelectorAll('[data-clef]').forEach(b=>b.onclick=()=>{
+  clefs=b.dataset.clef; initAudio(); lockScreen();
+  $('start').classList.remove('on');$('game').classList.add('on');
+  newSequence();
+});
+$('next').onclick=()=>{initAudio();newSequence()};
+$('hear').onclick=playAll;
+$('change').onclick=()=>{clearTimeout(timer);token++;$('game').classList.remove('on');$('start').classList.add('on')};
+</script>
 </body>
 </html>
